@@ -19,7 +19,7 @@ declare
 begin
   insert into auth.users (id) values (member), (reviewer);
   insert into communities (id, name, invite_code_hash, reviewer_code_hash, timezone)
-    values (c, 'Test ' || p, 'x', 'x', 'America/Chicago');
+    values (c, 'Test ' || p, '$2a$04$' || repeat('a', 53), '$2a$04$' || repeat('a', 53), 'America/Chicago');
   insert into members (user_id, community_id, role)
     values (member, c, 'member'), (reviewer, c, 'reviewer');
   insert into contractors (id, community_id, name, trade, status, verified)

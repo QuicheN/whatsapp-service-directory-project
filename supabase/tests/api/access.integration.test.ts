@@ -37,7 +37,7 @@ async function addNeighborhood(role: "member" | "reviewer") {
   const user = await admin("POST", "/auth/v1/admin/users", { ...credentials, email_confirm: true });
   const [community] = await admin("POST", "/rest/v1/communities", {
     name: "API test",
-    invite_code_hash: "x",
+    invite_code_hash: `$2a$04$${"a".repeat(53)}`,
     timezone: "America/Chicago",
   });
   const community_id = community.id;

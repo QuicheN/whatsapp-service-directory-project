@@ -6,8 +6,8 @@ select no_plan();
 insert into auth.users (id) values
   ('a0000000-0000-0000-0000-000000000001'), ('b0000000-0000-0000-0000-000000000001');
 insert into communities (id, name, invite_code_hash, timezone) values
-  ('a0000000-0000-0000-0000-00000000000c', 'Test A', 'x', 'America/Chicago'),
-  ('b0000000-0000-0000-0000-00000000000c', 'Test B', 'x', 'America/Chicago');
+  ('a0000000-0000-0000-0000-00000000000c', 'Test A', '$2a$04$' || repeat('a', 53), 'America/Chicago'),
+  ('b0000000-0000-0000-0000-00000000000c', 'Test B', '$2a$04$' || repeat('a', 53), 'America/Chicago');
 insert into members (user_id, community_id) values
   ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000000c'),
   ('b0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-00000000000c');
@@ -38,8 +38,11 @@ insert into reports (community_id, mention_id, user_id, reasons) values
 
 -- Communities and membership
 select throws_ok(
-  $$insert into communities (name, invite_code_hash, timezone) values ('X', 'x', 'Mars/Base')$$,
+  $$insert into communities (name, invite_code_hash, timezone) values ('X', '$2a$04$' || repeat('a', 53), 'Mars/Base')$$,
   '22023', null, 'a community needs a real time zone');
+select throws_ok(
+  $$insert into communities (name, invite_code_hash, timezone) values ('X', 'MAPLE-42', 'UTC')$$,
+  '23514', null, 'an invite code cannot be stored unhashed');
 select throws_ok(
   $$insert into members (user_id, community_id) values
     ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-00000000000c')$$,

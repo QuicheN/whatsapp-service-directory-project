@@ -1,0 +1,28 @@
+# Needs the dev server, `supabase start` and the sample data. Starts from an app that hasn't joined.
+# maestro test -e EXPO_URL=exp://<laptop address>:8081 .maestro
+appId: host.exp.Exponent
+---
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: Join my community
+    timeout: 60000
+- tapOn: Share a group chat
+- assertVisible: Enter your community invite code first.*
+- tapOn: Community invite code
+- inputText: WRONG-1
+- tapOn: Join my community
+- extendedWaitUntil:
+    visible: That code didn’t work.*
+    timeout: 15000
+- tapOn: Community invite code
+- eraseText
+- inputText: MAPLE-42
+- tapOn: Join my community
+- extendedWaitUntil:
+    visible: You joined Maple Hollow.*
+    timeout: 15000
+- stopApp
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: You joined Maple Hollow.*
+    timeout: 60000

@@ -668,7 +668,15 @@ export type Database = {
       };
     };
     Functions: {
-      [_ in never]: never;
+      join_community: {
+        Args: { p_code: string; p_user_id: string };
+        Returns: {
+          community_id: string;
+          community_name: string;
+          result: string;
+          role: Database['public']['Enums']['member_role'];
+        }[];
+      };
     };
     Enums: {
       contractor_status: 'active' | 'unverified';

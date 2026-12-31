@@ -1,89 +1,108 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { checkBackend } from '@/lib/backend';
-import { readConfig } from '@/lib/config';
-import { pickChatExport } from '@/lib/pick-chat-export';
+import { Redirect } from 'expo-router';
+import { useRef, useState } from 'react';
+import { StyleSheet, Text, type TextInput, View } from 'react-native';
+import { Bubble } from '@/components/Bubble';
+import { Button } from '@/components/Button';
+import { Field } from '@/components/Field';
+import { Logo } from '@/components/Logo';
+import { Screen } from '@/components/Screen';
+import { useMembership, useSession } from '@/lib/session';
+import { colors, fonts, textStyles } from '@/lib/theme';
 
-type Result = { ok: boolean; message: string } | null;
+type Destination = '/home' | '/share';
 
-const failure = (error: unknown): Result => ({
-  ok: false,
-  message: error instanceof Error ? error.message : 'Something went wrong.',
-});
+/** Screen 1. Members skip it. */
+export default function Welcome() {
+  const membership = useMembership();
+  const { join } = useSession();
+  const [code, setCode] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [joiningFor, setJoiningFor] = useState<Destination | null>(null);
+  const [destination, setDestination] = useState<Destination>('/home');
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
-async function testConnection(): Promise<Result> {
-  await checkBackend(readConfig());
-  return { ok: true, message: 'Connected to the backend.' };
-}
+  if (membership) return <Redirect href={destination} />;
 
-async function testFile(): Promise<Result> {
-  const chat = await pickChatExport();
-  if (!chat) return null;
-  const lines = chat.text.split('\n').filter((line) => line.trim()).length;
-  return { ok: true, message: `Read ${lines} lines from ${chat.name}.` };
-}
-
-/** Temporary setup check, replaced by the welcome screen. */
-export default function SetupCheck() {
-  return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Porchlight
-        </Text>
-        <Check label="Check connection" run={testConnection} />
-        <Check label="Choose file" run={testFile} />
-      </ScrollView>
-    </SafeAreaView>
-  );
-}
-
-function Check({ label, run }: { label: string; run: () => Promise<Result> }) {
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Result>(null);
-
-  const onPress = async () => {
-    setBusy(true);
-    setResult(null);
-    setResult(await run().catch(failure));
-    setBusy(false);
+  const submit = async (next: Destination) => {
+    if (!code.trim()) {
+      setProblem(
+        next === '/share'
+          ? 'Enter your community invite code first. Then you can share a group chat.'
+          : 'Enter your community invite code.',
+      );
+      input.current?.focus();
+      return;
+    }
+    setProblem(null);
+    setJoiningFor(next);
+    setDestination(next);
+    try {
+      await join(code);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'Something went wrong.');
+      setJoiningFor(null);
+    }
   };
 
   return (
-    <View style={styles.check}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        disabled={busy}
-        onPress={onPress}
-        style={[styles.button, busy && styles.busy]}
-      >
-        <Text style={styles.buttonText}>{busy ? 'Working…' : label}</Text>
-      </Pressable>
-      {result && (
-        <Text accessibilityLiveRegion="polite" style={styles.result}>
-          {result.ok ? 'Passed: ' : 'Failed: '}
-          {result.message}
+    <Screen background={colors.green} padding={24}>
+      <View style={styles.brand}>
+        <Logo size={150} on="green" decorative />
+        <Text style={styles.name}>Porchlight</Text>
+        <Text style={[textStyles.small, styles.centered]}>
+          Neighbors helping neighbors · Maple Hollow
         </Text>
-      )}
-    </View>
+      </View>
+      <Text accessibilityRole="header" style={[textStyles.title, styles.centered, styles.title]}>
+        Find a pro your neighbors have actually used
+      </Text>
+      <Text style={[textStyles.body, styles.centered]}>
+        Ratings come from neighbors’ reviews and shared group chats, with the evidence shown.
+      </Text>
+      <View style={styles.form}>
+        {problem && (
+          <Bubble from="contractor" announce>
+            {problem}
+          </Bubble>
+        )}
+        <Field
+          ref={input}
+          label="Community invite code"
+          labelColor={colors.white}
+          placeholder="e.g. MAPLE-42"
+          value={code}
+          onChangeText={setCode}
+          onSubmitEditing={() => submit('/home')}
+          editable={!joiningFor}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect={false}
+          maxLength={100}
+          returnKeyType="join"
+        />
+        <Button
+          label="Join my community"
+          variant="amber"
+          onPress={() => submit('/home')}
+          busy={joiningFor === '/home'}
+          disabled={joiningFor === '/share'}
+        />
+        <Button
+          label="Share a group chat"
+          variant="light"
+          onPress={() => submit('/share')}
+          busy={joiningFor === '/share'}
+          disabled={joiningFor === '/home'}
+        />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F7F4' },
-  content: { padding: 20, gap: 24 },
-  title: { fontSize: 28, fontWeight: '600', color: '#17211B' },
-  check: { gap: 8 },
-  button: {
-    minHeight: 50,
-    borderRadius: 25,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#1F6B4A',
-  },
-  busy: { opacity: 0.6 },
-  buttonText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
-  result: { fontSize: 16, lineHeight: 24, color: '#17211B' },
+  brand: { alignItems: 'center', gap: 6, paddingTop: 8 },
+  name: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 41, color: colors.white },
+  centered: { textAlign: 'center', color: colors.white },
+  title: { marginTop: 16 },
+  form: { marginTop: 'auto', gap: 10 },
 });
