@@ -2,7 +2,12 @@ const { transform, transformIgnorePatterns, moduleNameMapper } = require('jest-e
 
 /** @type {import('jest').Config} */
 module.exports = {
-  collectCoverageFrom: ['app/**/*.{ts,tsx}', 'lib/**/*.{ts,tsx}', 'scripts/**/*.js'],
+  collectCoverageFrom: [
+    'components/**/*.tsx',
+    'app/**/*.{ts,tsx}',
+    'lib/**/*.{ts,tsx}',
+    'scripts/**/*.js',
+  ],
   projects: [
     {
       displayName: 'unit',
