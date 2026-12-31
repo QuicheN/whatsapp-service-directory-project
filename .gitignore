@@ -9,6 +9,8 @@ _chat.txt
 WhatsApp Chat*.txt
 !**/tests/fixtures/**
 !eval/fixtures/**
+# The hold-out chat stays local.
+eval/fixtures/holdout/
 
 # Supabase local state
 supabase/.temp/
