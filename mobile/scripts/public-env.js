@@ -4,12 +4,16 @@ const { parseEnv } = require('node:util');
 /**
  * Reads the shared .env at the repository root, keeping only EXPO_PUBLIC_ values.
  * The same file holds server secrets, which must never reach the app bundler.
+ * @param {string} envPath
+ * @returns {Record<string, string>}
  */
 function readPublicEnv(envPath) {
   if (!fs.existsSync(envPath)) return {};
   const parsed = parseEnv(fs.readFileSync(envPath, 'utf8'));
   return Object.fromEntries(
-    Object.entries(parsed).filter(([name]) => name.startsWith('EXPO_PUBLIC_')),
+    Object.entries(parsed).flatMap(([name, value]) =>
+      name.startsWith('EXPO_PUBLIC_') && value !== undefined ? [[name, value]] : [],
+    ),
   );
 }
 

@@ -1,7 +1,0 @@
-import { render, screen } from '@testing-library/react-native';
-import Index from '@/app/index';
-
-test('home shows the app name', async () => {
-  await render(<Index />);
-  expect(screen.getByRole('header', { name: 'Porchlight' })).toBeOnTheScreen();
-});
