@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Porchlight",
+    "slug": "porchlight",
+    "scheme": "porchlight",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android"],
+    "plugins": ["expo-router"]
+  }
+}

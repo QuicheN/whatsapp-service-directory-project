@@ -1,0 +1,6 @@
+allowBuilds:
+  '@parcel/watcher': false
+  unrs-resolver: false
+overrides:
+  '@react-native/metro-config': 0.88.2
+  react-dom: 19.3.0
