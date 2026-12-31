@@ -38,4 +38,6 @@ uv run --directory worker python -m porchlight # checks settings and the databas
 scripts/check.sh    # lint and every automated suite, in parallel; needs `supabase start`
 ```
 
+After adding a migration in `supabase/migrations/`, run `supabase db reset` (this erases local data) and `scripts/db-types.sh`, which updates the app's database types.
+
 Never commit `.env` or real chat exports.

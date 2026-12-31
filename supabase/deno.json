@@ -1,5 +1,5 @@
 {
   "imports": { "@std/assert": "jsr:@std/assert@^1.0.19" },
-  "fmt": { "lineWidth": 100, "include": ["functions/", "tests/functions/"] },
-  "lint": { "include": ["functions/", "tests/functions/"] }
+  "fmt": { "lineWidth": 100, "include": ["functions/", "tests/functions/", "tests/api/"] },
+  "lint": { "include": ["functions/", "tests/functions/", "tests/api/"] }
 }
