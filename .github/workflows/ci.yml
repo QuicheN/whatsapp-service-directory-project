@@ -1,0 +1,39 @@
+name: CI
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: mobile/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+
+      - run: pnpm --dir mobile install --frozen-lockfile
+      - run: uv sync --directory worker --locked
+      - name: Start local Supabase
+        run: supabase start > /dev/null
+      - run: scripts/write-ci-env.sh
+      - name: Lint and test
+        run: scripts/check.sh
