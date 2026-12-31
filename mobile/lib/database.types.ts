@@ -128,6 +128,13 @@ export type Database = {
             foreignKeyName: 'contractor_replies_mention_id_fkey';
             columns: ['mention_id'];
             isOneToOne: true;
+            referencedRelation: 'evidence';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'contractor_replies_mention_id_fkey';
+            columns: ['mention_id'];
+            isOneToOne: true;
             referencedRelation: 'mentions';
             referencedColumns: ['id'];
           },
@@ -643,7 +650,22 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      evidence: {
+        Row: {
+          concern_tags: string[];
+          contractor_id: string | null;
+          contractor_reply: string | null;
+          id: string;
+          month: string | null;
+          praise_tags: string[];
+          rating: Database['public']['Enums']['rating'];
+          service: string | null;
+          source: Database['public']['Enums']['mention_source'];
+          summary: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
       [_ in never]: never;
