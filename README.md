@@ -32,6 +32,14 @@ pnpm --dir mobile start                       # scan the QR code with a phone th
 uv run --directory worker python -m porchlight # checks settings and the database connection
 ```
 
+## Join
+
+The sample community's invite code is `MAPLE-42`. To join as a reviewer, run this once and after every `supabase db reset`, then enter the `REVIEWER_CODE` from `.env` on the welcome screen:
+
+```sh
+scripts/reviewer-code.sh
+```
+
 ## Test
 
 ```sh

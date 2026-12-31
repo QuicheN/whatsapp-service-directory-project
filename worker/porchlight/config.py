@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     llm_model: str = Field("muse-ember-1.1", validation_alias="LLM_MODEL")
     model_api_key: SecretStr | None = Field(None, validation_alias="MODEL_API_KEY")
     anthropic_api_key: SecretStr | None = Field(None, validation_alias="ANTHROPIC_API_KEY")
+    reviewer_code: SecretStr | None = Field(None, validation_alias="REVIEWER_CODE", min_length=20)
 
     @model_validator(mode="after")
     def provider_has_a_key(self) -> Self:
