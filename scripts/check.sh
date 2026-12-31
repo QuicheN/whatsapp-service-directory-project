@@ -27,6 +27,7 @@ run functions-format deno fmt --check --config supabase/deno.json
 run functions-tests deno test --config supabase/deno.json --env-file=.env --allow-net \
   --allow-env=EXPO_PUBLIC_SUPABASE_URL supabase/tests/functions
 run database-tests supabase test db
+run database-types scripts/db-types.sh --check
 
 failed=0
 for i in "${!pids[@]}"; do
