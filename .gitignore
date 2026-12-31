@@ -1,0 +1,38 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Real chat exports must never be committed. Only invented fixtures are allowed.
+*.zip
+_chat.txt
+WhatsApp Chat*.txt
+!**/tests/fixtures/**
+!eval/fixtures/**
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+coverage/
+expo-env.d.ts
+/mobile/ios/
+/mobile/android/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# OS / editor
+.DS_Store
+.vscode/
+*.log
